@@ -1,0 +1,13 @@
+while (reader.Read())
+        {
+            rezultat.Add(new Pozajmica
+            {
+                Id = reader.GetInt32(0),
+                NazivKnjige = reader.GetString(1),
+                BrojStrana = reader.GetInt32(2),
+                ImeClana = reader.GetString(3),
+                DatumPozajmice = reader.GetDateTime(4),
+                RokVracanja = reader.GetDateTime(5),
+                Vracena = reader.GetBoolean(6)
+            });
+        }
