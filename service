@@ -1,0 +1,58 @@
+using Biblioteka.Models;
+using DataLayer;
+
+namespace BusinessLayer;
+
+public class PozajmiceService
+{
+    private readonly PozajmiceRepository _repository;
+
+    public PozajmiceService(PozajmiceRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public List<Pozajmica> GetAllPozajmice()
+    {
+        return _repository.GetAllPozajmice();
+    }
+
+    public List<Pozajmica> GetPozajmiceSortiranePoBrojuStrana()
+    {
+        return _repository
+            .GetAllPozajmice()
+            .OrderByDescending(p => p.BrojStrana)
+            .ToList();
+    }
+
+    public double ProcenatVracenih(string imeClana)
+    {
+        var pozajmiceClana = _repository.GetByClan(imeClana);
+        if (pozajmiceClana.Count == 0)
+        {
+            return 0.0;
+        }
+
+        int brojVracenih = pozajmiceClana.Count(p => p.Vracena);
+        return (brojVracenih * 100.0) / pozajmiceClana.Count;
+    }
+
+    public void ObrisiPozajmicu(int id)
+    {
+        var pozajmica = _repository
+            .GetAllPozajmice()
+            .FirstOrDefault(p => p.Id == id);
+
+        if (pozajmica is null)
+        {
+            throw new InvalidOperationException($"Pozajmica sa ID {id} ne postoji.");
+        }
+
+        if (!pozajmica.Vracena)
+        {
+            throw new InvalidOperationException("Nije moguće obrisati pozajmicu koja nije vraćena.");
+        }
+
+        _repository.DeleteById(id);
+    }
+}
