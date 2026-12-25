@@ -1,0 +1,8 @@
+using DataLayer;
+using BusinessLayer;
+
+
+
+//ovo ide iznad build
+builder.Services.AddScoped<PozajmiceRepository>();
+builder.Services.AddScoped<PozajmiceService>();
