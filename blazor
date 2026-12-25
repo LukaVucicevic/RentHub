@@ -1,0 +1,98 @@
+@page "/pozajmice"
+@rendermode InteractiveServer
+@using Biblioteka.Models
+@using BusinessLayer
+@inject PozajmiceService PozajmiceService
+
+<h3>Pozajmice — Biblioteka</h3>
+
+@if (!string.IsNullOrEmpty(porukaGreske))
+{
+    <div class="alert alert-danger">@porukaGreske</div>
+}
+
+<div class="mb-3">
+    <button class="btn btn-primary me-2" @onclick="SortirajPoBrojuStrana">
+        Sortiraj po broju strana
+    </button>
+    <button class="btn btn-secondary" @onclick="UcitajSve">
+        Prikaži sve
+    </button>
+</div>
+
+@if (pozajmice is null)
+{
+    <p>Učitavanje...</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Naziv knjige</th>
+                <th>Broj strana</th>
+                <th>Ime člana</th>
+                <th>Datum pozajmice</th>
+                <th>Rok vraćanja</th>
+                <th>Vraćena</th>
+                <th>Akcija</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in pozajmice)
+            {
+                <tr>
+                    <td>@p.Id</td>
+                    <td>@p.NazivKnjige</td>
+                    <td>@p.BrojStrana</td>
+                    <td>@p.ImeClana</td>
+                    <td>@p.DatumPozajmice.ToString("dd.MM.yyyy")</td>
+                    <td>@p.RokVracanja.ToString("dd.MM.yyyy")</td>
+                    <td>@(p.Vracena ? "Da" : "Ne")</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" @onclick="() => Obrisi(p.Id)">
+                            Obriši
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Pozajmica>? pozajmice;
+    private string? porukaGreske;
+
+    protected override void OnInitialized()
+    {
+        UcitajSve();
+    }
+
+    private void UcitajSve()
+    {
+        porukaGreske = null;
+        pozajmice = PozajmiceService.GetAllPozajmice();
+    }
+
+    private void SortirajPoBrojuStrana()
+    {
+        porukaGreske = null;
+        pozajmice = PozajmiceService.GetPozajmiceSortiranePoBrojuStrana();
+    }
+
+    private void Obrisi(int id)
+    {
+        porukaGreske = null;
+        try
+        {
+            PozajmiceService.ObrisiPozajmicu(id);
+            UcitajSve();
+        }
+        catch (InvalidOperationException ex)
+        {
+            porukaGreske = ex.Message;
+        }
+    }
+}
