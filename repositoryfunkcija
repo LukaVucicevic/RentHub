@@ -1,0 +1,24 @@
+public List<Pozajmica> GetByClan(string imeClana)
+    {
+        var rezultat = new List<Pozajmica>();
+
+        const string sql = @"
+            SELECT Id, NazivKnjige, BrojStrana, ImeClana, DatumPozajmice, RokVracanja, Vracena
+            FROM Pozajmice
+            WHERE ImeClana = @ImeClana
+            ORDER BY Id DESC";
+
+        using var conn = new SqlConnection(_connectionString);
+        using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@ImeClana", imeClana);
+
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            rezultat.Add(MapPozajmica(reader));
+        }
+
+        return rezultat;
+    }
